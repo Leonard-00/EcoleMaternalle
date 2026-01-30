@@ -1,0 +1,8 @@
+com\projet\ecolematernelle\resources\EnseignantResource.class
+com\projet\ecolematernelle\services\ClasseService.class
+com\projet\ecolematernelle\services\EnseignantService.class
+com\projet\ecolematernelle\entities\Enseignant.class
+com\projet\ecolematernelle\resources\ClasseResource.class
+com\projet\ecolematernelle\resources\JakartaEE10Resource.class
+com\projet\ecolematernelle\JakartaRestConfiguration.class
+com\projet\ecolematernelle\entities\Classe.class

@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion des Classes et Enseignants</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            transition: transform 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .card h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 5px rgba(102, 126, 234, 0.3);
+        }
+        
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        button:hover {
+            background: #5568d3;
+        }
+        
+        button:active {
+            transform: scale(0.98);
+        }
+        
+        .alert {
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        .alert.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            display: block;
+        }
+        
+        .alert.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            display: block;
+        }
+        
+        .alert.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+            display: block;
+        }
+        
+        .list-container {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        
+        .list-container h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+        
+        .list-item {
+            background: #f8f9fa;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-left: 4px solid #667eea;
+            border-radius: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .list-item-content {
+            flex: 1;
+        }
+        
+        .list-item-title {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        
+        .list-item-info {
+            font-size: 0.9em;
+            color: #666;
+        }
+        
+        .btn-delete {
+            background: #dc3545;
+            padding: 8px 15px;
+            border: none;
+            border-radius: 5px;
+            color: white;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: background 0.3s;
+        }
+        
+        .btn-delete:hover {
+            background: #c82333;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .empty-list {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+        
+        @media (max-width: 768px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎓 Gestion des Classes et Enseignants</h1>
+        
+        <div class="content">
+            <!-- Formulaire Enseignants -->
+            <div class="card">
+                <h2>➕ Ajouter un Enseignant</h2>
+                
+                <div id="alertEnseignant" class="alert"></div>
+                
+                <form id="formEnseignant">
+                    <div class="form-group">
+                        <label for="nomEnseignant">Nom *</label>
+                        <input type="text" id="nomEnseignant" name="nom" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="prenomEnseignant">Prénom *</label>
+                        <input type="text" id="prenomEnseignant" name="prenom" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="emailEnseignant">Email</label>
+                        <input type="email" id="emailEnseignant" name="email">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="telephoneEnseignant">Téléphone</label>
+                        <input type="tel" id="telephoneEnseignant" name="telephone">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="specialiteEnseignant">Spécialité</label>
+                        <input type="text" id="specialiteEnseignant" name="specialite" placeholder="ex: Petite Section">
+                    </div>
+                    
+                    <button type="submit">Ajouter Enseignant</button>
+                </form>
+            </div>
+            
+            <!-- Formulaire Classes -->
+            <div class="card">
+                <h2>➕ Ajouter une Classe</h2>
+                
+                <div id="alertClasse" class="alert"></div>
+                
+                <form id="formClasse">
+                    <div class="form-group">
+                        <label for="nomClasse">Nom de la classe *</label>
+                        <input type="text" id="nomClasse" name="nom" placeholder="ex: Petite Section A" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="promotionClasse">Promotion *</label>
+                        <input type="text" id="promotionClasse" name="promotion" placeholder="ex: 2024-2025" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="capaciteClasse">Capacité *</label>
+                        <input type="number" id="capaciteClasse" name="capacite" min="1" placeholder="ex: 25" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="enseignantClasse">Enseignant *</label>
+                        <select id="enseignantClasse" name="enseignant" required>
+                            <option value="">-- Sélectionnez un enseignant --</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="descriptionClasse">Description</label>
+                        <textarea id="descriptionClasse" name="description" rows="3" placeholder="ex: Classe pour enfants de 2-3 ans"></textarea>
+                    </div>
+                    
+                    <button type="submit">Ajouter Classe</button>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Liste des Enseignants -->
+        <div class="list-container">
+            <h2>👨‍🏫 Enseignants</h2>
+            <div id="loadingEnseignants" class="loading">
+                <div class="spinner"></div>
+                <p>Chargement des enseignants...</p>
+            </div>
+            <div id="listeEnseignants"></div>
+        </div>
+        
+        <!-- Liste des Classes -->
+        <div class="list-container" style="margin-top: 30px;">
+            <h2>📚 Classes</h2>
+            <div id="loadingClasses" class="loading">
+                <div class="spinner"></div>
+                <p>Chargement des classes...</p>
+            </div>
+            <div id="listeClasses"></div>
+        </div>
+    </div>
+    
+    <script>
+        // Configuration API
+        const API_BASE = 'http://localhost:8080/EcoleMaternelle/resources';
+        
+        // ==================== ENSEIGNANTS ====================
+        
+        // Charger les enseignants au démarrage
+        function chargerEnseignants() {
+            document.getElementById('loadingEnseignants').style.display = 'block';
+            
+            fetch(`${API_BASE}/enseignants`)
+                .then(response => {
+                    if (!response.ok) throw new Error('Erreur serveur');
+                    return response.json();
+                })
+                .then(data => {
+                    afficherEnseignants(data);
+                    remplirSelectEnseignants(data);
+                    document.getElementById('loadingEnseignants').style.display = 'none';
+                })
+                .catch(error => {
+                    console.error('Erreur:', error);
+                    document.getElementById('listeEnseignants').innerHTML = 
+                        '<div class="empty-list">Erreur lors du chargement des enseignants</div>';
+                    document.getElementById('loadingEnseignants').style.display = 'none';
+                });
+        }
+        
+        // Afficher la liste des enseignants
+        function afficherEnseignants(enseignants) {
+            const container = document.getElementById('listeEnseignants');
+            
+            if (enseignants.length === 0) {
+                container.innerHTML = '<div class="empty-list">Aucun enseignant enregistré</div>';
+                return;
+            }
+            
+            container.innerHTML = enseignants.map(enseignant => `
+                <div class="list-item">
+                    <div class="list-item-content">
+                        <div class="list-item-title">${enseignant.prenom} ${enseignant.nom}</div>
+                        <div class="list-item-info">
+                            ${enseignant.email ? `📧 ${enseignant.email}` : ''}
+                            ${enseignant.telephone ? ` | 📞 ${enseignant.telephone}` : ''}
+                            ${enseignant.specialite ? ` | ${enseignant.specialite}` : ''}
+                        </div>
+                    </div>
+                    <button class="btn-delete" onclick="supprimerEnseignant(${enseignant.id})">Supprimer</button>
+                </div>
+            `).join('');
+        }
+        
+        // Remplir le select des enseignants
+        function remplirSelectEnseignants(enseignants) {
+            const select = document.getElementById('enseignantClasse');
+            const selectedValue = select.value;
+            
+            select.innerHTML = '<option value="">-- Sélectionnez un enseignant --</option>';
+            
+            enseignants.forEach(enseignant => {
+                const option = document.createElement('option');
+                option.value = enseignant.id;
+                option.textContent = `${enseignant.prenom} ${enseignant.nom}`;
+                select.appendChild(option);
+            });
+            
+            if (selectedValue) select.value = selectedValue;
+        }
+        
+        // Ajouter un enseignant
+        document.getElementById('formEnseignant').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const nom = document.getElementById('nomEnseignant').value.trim();
+            const prenom = document.getElementById('prenomEnseignant').value.trim();
+            const email = document.getElementById('emailEnseignant').value.trim();
+            const telephone = document.getElementById('telephoneEnseignant').value.trim();
+            const specialite = document.getElementById('specialiteEnseignant').value.trim();
+            
+            if (!nom || !prenom) {
+                afficherAlerte('alertEnseignant', 'Le nom et le prénom sont obligatoires', 'error');
+                return;
+            }
+            
+            const enseignant = { nom, prenom };
+            if (email) enseignant.email = email;
+            if (telephone) enseignant.telephone = telephone;
+            if (specialite) enseignant.specialite = specialite;
+            
+            fetch(`${API_BASE}/enseignants`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(enseignant)
+            })
+            .then(response => {
+                if (!response.ok) throw new Error('Erreur lors de l\'ajout');
+                return response.json();
+            })
+            .then(data => {
+                afficherAlerte('alertEnseignant', '✅ Enseignant ajouté avec succès!', 'success');
+                document.getElementById('formEnseignant').reset();
+                chargerEnseignants();
+            })
+            .catch(error => {
+                afficherAlerte('alertEnseignant', '❌ Erreur: ' + error.message, 'error');
+            });
+        });
+        
+        // Supprimer un enseignant
+        function supprimerEnseignant(id) {
+            if (!confirm('Êtes-vous sûr de vouloir supprimer cet enseignant?')) return;
+            
+            fetch(`${API_BASE}/enseignants/${id}`, {
+                method: 'DELETE'
+            })
+            .then(response => {
+                if (!response.ok) throw new Error('Erreur lors de la suppression');
+                chargerEnseignants();
+                afficherAlerte('alertEnseignant', '✅ Enseignant supprimé!', 'success');
+            })
+            .catch(error => {
+                afficherAlerte('alertEnseignant', '❌ Erreur: ' + error.message, 'error');
+            });
+        }
+        
+        // ==================== CLASSES ====================
+        
+        // Charger les classes
+        function chargerClasses() {
+            document.getElementById('loadingClasses').style.display = 'block';
+            
+            fetch(`${API_BASE}/classes`)
+                .then(response => {
+                    if (!response.ok) throw new Error('Erreur serveur');
+                    return response.json();
+                })
+                .then(data => {
+                    afficherClasses(data);
+                    document.getElementById('loadingClasses').style.display = 'none';
+                })
+                .catch(error => {
+                    console.error('Erreur:', error);
+                    document.getElementById('listeClasses').innerHTML = 
+                        '<div class="empty-list">Erreur lors du chargement des classes</div>';
+                    document.getElementById('loadingClasses').style.display = 'none';
+                });
+        }
+        
+        // Afficher la liste des classes
+        function afficherClasses(classes) {
+            const container = document.getElementById('listeClasses');
+            
+            if (classes.length === 0) {
+                container.innerHTML = '<div class="empty-list">Aucune classe enregistrée</div>';
+                return;
+            }
+            
+            container.innerHTML = classes.map(classe => `
+                <div class="list-item">
+                    <div class="list-item-content">
+                        <div class="list-item-title">${classe.nom}</div>
+                        <div class="list-item-info">
+                            📅 ${classe.promotion} | 👥 ${classe.capacite} places | 
+                            👨‍🏫 ${classe.enseignant.prenom} ${classe.enseignant.nom}
+                            ${classe.description ? ` | ${classe.description}` : ''}
+                        </div>
+                    </div>
+                    <button class="btn-delete" onclick="supprimerClasse(${classe.id})">Supprimer</button>
+                </div>
+            `).join('');
+        }
+        
+        // Ajouter une classe
+        document.getElementById('formClasse').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const nom = document.getElementById('nomClasse').value.trim();
+            const promotion = document.getElementById('promotionClasse').value.trim();
+            const capacite = parseInt(document.getElementById('capaciteClasse').value);
+            const enseignantId = document.getElementById('enseignantClasse').value;
+            const description = document.getElementById('descriptionClasse').value.trim();
+            
+            if (!nom || !promotion || !capacite || !enseignantId) {
+                afficherAlerte('alertClasse', 'Veuillez remplir tous les champs obligatoires', 'error');
+                return;
+            }
+            
+            const classe = {
+                nom,
+                promotion,
+                capacite,
+                enseignant: { id: parseInt(enseignantId) }
+            };
+            if (description) classe.description = description;
+            
+            fetch(`${API_BASE}/classes`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(classe)
+            })
+            .then(response => {
+                if (!response.ok) throw new Error('Erreur lors de l\'ajout');
+                return response.json();
+            })
+            .then(data => {
+                afficherAlerte('alertClasse', '✅ Classe ajoutée avec succès!', 'success');
+                document.getElementById('formClasse').reset();
+                chargerClasses();
+            })
+            .catch(error => {
+                afficherAlerte('alertClasse', '❌ Erreur: ' + error.message, 'error');
+            });
+        });
+        
+        // Supprimer une classe
+        function supprimerClasse(id) {
+            if (!confirm('Êtes-vous sûr de vouloir supprimer cette classe?')) return;
+            
+            fetch(`${API_BASE}/classes/${id}`, {
+                method: 'DELETE'
+            })
+            .then(response => {
+                if (!response.ok) throw new Error('Erreur lors de la suppression');
+                chargerClasses();
+                afficherAlerte('alertClasse', '✅ Classe supprimée!', 'success');
+            })
+            .catch(error => {
+                afficherAlerte('alertClasse', '❌ Erreur: ' + error.message, 'error');
+            });
+        }
+        
+        // Fonction utilitaire pour afficher les alertes
+        function afficherAlerte(elementId, message, type) {
+            const alert = document.getElementById(elementId);
+            alert.textContent = message;
+            alert.className = `alert ${type}`;
+            
+            if (type === 'success') {
+                setTimeout(() => {
+                    alert.className = 'alert';
+                }, 3000);
+            }
+        }
+        
+        // Charger les données au démarrage
+        window.addEventListener('load', function() {
+            chargerEnseignants();
+            chargerClasses();
+            
+            // Recharger les listes toutes les 30 secondes
+            setInterval(chargerEnseignants, 30000);
+            setInterval(chargerClasses, 30000);
+        });
+    </script>
+</body>
+</html>
